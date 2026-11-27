@@ -6,6 +6,7 @@
 [![Vue](https://img.shields.io/badge/Vue-3-42b883?style=flat-square)](#technology)
 [![License](https://img.shields.io/badge/license-Apache_2.0-blue?style=flat-square)](LICENSE)
 [![Build](https://github.com/18156581728/knife4j-stream-debugger/actions/workflows/ci.yml/badge.svg)](https://github.com/18156581728/knife4j-stream-debugger/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/18156581728/knife4j-stream-debugger?style=flat-square)](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.2)
 
 **A real-time SSE, Flux and NDJSON API debugging workspace for Knife4j, Swagger / OpenAPI 3, Spring Boot and Spring MVC.**
 
@@ -112,6 +113,8 @@ The custom artifacts currently use this Maven coordinate:
 ```
 
 The starter is not yet published to Maven Central. Build this repository once with `tools/build-release.ps1` or `mvn install`, then add the dependency above. The starter transitively brings the matching custom Core, OpenAPI 3 UI and springdoc dependencies.
+
+The JAR, POM and SHA-256 files are also attached to the [v4.4.0-stream.2 GitHub release](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.2) for inspection or manual installation.
 
 Remove or exclude the official `com.github.xiaoymin` Knife4j starter and OpenAPI 3 UI when using this fork:
 
