@@ -1,0 +1,9 @@
+server:
+  port: 8081
+  compression:
+    enabled: false
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
