@@ -1,0 +1,17 @@
+Knife4j Stream Debugger
+Copyright 2026 Knife4j Stream Debugger contributors
+
+This product includes software derived from Knife4j 4.4.0:
+https://github.com/xiaoymin/knife4j
+
+Upstream copyright: Copyright 2017 小明
+Upstream commit: f87ff50d2a6caa9d7216be3b7cf41ef395d25248
+License: Apache License 2.0
+
+The derivative work adds a Vue 3 streaming debug workspace, SSE /
+Server-Sent Events transport, Project Reactor Flux debugging, NDJSON and
+JSON Sequence parsing, cancellation, timeout handling, bounded buffering,
+and related tests and packaging.
+
+Knife4j is used only to identify the upstream project and compatibility
+target. This repository is not an official Knife4j distribution.

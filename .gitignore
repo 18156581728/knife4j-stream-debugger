@@ -1,0 +1,42 @@
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Build output
+target/
+**/target/
+dist/
+**/dist/
+release/
+
+# JavaScript dependencies
+node_modules/
+**/node_modules/
+
+# Internal development documents
+docs/
+
+# Visual regression artifacts
+**/.visual/
+
+# Historical Vue 2 source is not needed by the Vue 3 build
+vendor/knife4j-4.4.0/knife4j-vue/
+
+# Upstream modules outside the OpenAPI 3 Jakarta MVC build
+vendor/knife4j-4.4.0/knife4j/knife4j-aggregation-spring-boot-starter/
+vendor/knife4j-4.4.0/knife4j/knife4j-dependencies/
+vendor/knife4j-4.4.0/knife4j/knife4j-gateway-spring-boot-starter/
+vendor/knife4j-4.4.0/knife4j/knife4j-openapi2-spring-boot-starter/
+vendor/knife4j-4.4.0/knife4j/knife4j-openapi2-ui/
+vendor/knife4j-4.4.0/knife4j/knife4j-openapi3-spring-boot-starter/
+vendor/knife4j-4.4.0/knife4j/knife4j-openapi3-webflux-jakarta-spring-boot-starter/
+vendor/knife4j-4.4.0/knife4j/knife4j-openapi3-webflux-spring-boot-starter/
+vendor/knife4j-4.4.0/knife4j/exportWord.html
+vendor/knife4j-4.4.0/knife4j/exportWord1.html
+vendor/knife4j-4.4.0/knife4j/changeVersion.bat
+
+# Local files
+*.log
+.DS_Store
+Thumbs.db

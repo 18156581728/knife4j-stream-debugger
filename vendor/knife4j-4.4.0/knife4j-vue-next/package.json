@@ -1,0 +1,30 @@
+{
+  "name": "knife4j-vue-next",
+  "version": "4.4.0-stream.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build",
+    "build:webjar": "vite build && node scripts/publish-webjar.mjs",
+    "test:e2e": "node scripts/e2e-ui.mjs",
+    "check": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@ant-design/icons-vue": "^7.0.1",
+    "ant-design-vue": "^4.2.6",
+    "markdown-it": "^14.1.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "playwright-core": "^1.49.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^2.1.9",
+    "vue-tsc": "^2.2.0"
+  }
+}
