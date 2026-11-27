@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.ji.knife4j</groupId>
+        <artifactId>knife4j</artifactId>
+        <version>4.4.0-stream.2</version>
+    </parent>
+
+    <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+
+    <properties>
+        <knife4j-java.version>17</knife4j-java.version>
+        <knife4j-spring3.version>6.0.6</knife4j-spring3.version>
+        <knife4j-spring-boot3.version>3.0.4</knife4j-spring-boot3.version>
+
+        <knife4j-javassist.version>3.29.2-GA</knife4j-javassist.version>
+        <maven-compiler-plugin.version>3.10.1</maven-compiler-plugin.version>
+        <knife4j-skipTests>true</knife4j-skipTests>
+        <knife4j-springdoc-openapi-jakarta.version>2.8.14</knife4j-springdoc-openapi-jakarta.version>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <version>${knife4j-spring-boot3.version}</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>com.ji.knife4j</groupId>
+            <artifactId>knife4j-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.ji.knife4j</groupId>
+            <artifactId>knife4j-openapi3-ui</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${knife4j-springdoc-openapi-jakarta.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>provided</scope>
+            <version>${knife4j-servlet-jakarta.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>${project.basedir}/src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/src/main/build-meta</directory>
+                <targetPath>META-INF</targetPath>
+                <filtering>true</filtering>
+                <includes>
+                    <include>knife4j-stream-build.properties</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <source>${knife4j-java.version}</source>
+                    <target>${knife4j-java.version}</target>
+                    <encoding>${knife4j-project.build.sourceEncoding}</encoding>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
