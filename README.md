@@ -1,5 +1,9 @@
 # Knife4j Stream Debugger
 
+[English](#english) | [简体中文](#chinese)
+
+<a id="english"></a>
+
 [![SSE](https://img.shields.io/badge/SSE-Server--Sent_Events-176b5b?style=flat-square)](#supported-streams)
 [![Flux](https://img.shields.io/badge/Project_Reactor-Flux-6db33f?style=flat-square)](#supported-streams)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.x-85ea2d?style=flat-square)](#compatibility)
@@ -251,27 +255,66 @@ assets/readme/                            README visuals and screenshots
 
 Internal requirements, design notes, handover documents, IDE state, build output and release archives are intentionally excluded from the public repository.
 
-## Build and test manually
+## Build and install from source
 
-Build the frontend:
+The starter is not published to Maven Central. You can download the artifacts from the [GitHub release](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.2), or build everything from source.
+
+### Windows: manual build
+
+Use JDK 21 for the Maven build and Node.js 22.12.0 for the Vue 3 frontend:
 
 ```powershell
+$env:JAVA_HOME = "C:\path\to\jdk-21"
+$env:Path = "C:\path\to\node-v22.12.0;$env:JAVA_HOME\bin;$env:Path"
+
 Set-Location .\vendor\knife4j-4.4.0\knife4j-vue-next
 npm ci
-npm run check
+npm run typecheck
+npm run test
 npm run build:webjar
 ```
 
-Install the custom Maven artifacts:
+This produces the UI bundle and publishes it into the Knife4j OpenAPI 3 UI module. Install the custom Core, UI and Jakarta Starter into the local Maven repository:
 
 ```powershell
 Set-Location ..\knife4j
-.\mvnw.cmd clean install `
+..\..\..\mvnw.cmd clean install `
   -pl knife4j-core,knife4j-openapi3-ui,knife4j-openapi3-jakarta-spring-boot-starter `
   -am -DskipTests
 ```
 
-Run all verification projects:
+Run the command from `vendor\knife4j-4.4.0\knife4j`. The root wrapper loads the repository-level `.mvn` configuration, while Maven keeps the current directory in the vendor module where path-sensitive plugins such as Spotless expect it.
+
+The following coordinates are now available from the local Maven repository:
+
+```text
+com.ji.knife4j:knife4j-core:4.4.0-stream.2
+com.ji.knife4j:knife4j-openapi3-ui:4.4.0-stream.2
+com.ji.knife4j:knife4j-openapi3-jakarta-spring-boot-starter:4.4.0-stream.2
+```
+
+### Linux or macOS
+
+```bash
+export JAVA_HOME=/path/to/jdk-21
+export PATH="/path/to/node-v22.12.0/bin:$JAVA_HOME/bin:$PATH"
+
+cd vendor/knife4j-4.4.0/knife4j-vue-next
+npm ci
+npm run typecheck
+npm run test
+npm run build:webjar
+
+cd ../knife4j
+chmod +x ../../../mvnw
+../../../mvnw clean install \
+  -pl knife4j-core,knife4j-openapi3-ui,knife4j-openapi3-jakarta-spring-boot-starter \
+  -am -DskipTests
+```
+
+### Verify the compiled installation
+
+Run the demo and the standalone consumer:
 
 ```powershell
 Set-Location ..\..\..
@@ -280,7 +323,14 @@ Set-Location .\samples\consumer-app
 .\mvnw.cmd clean test
 ```
 
-For a Linux or macOS shell, use `./mvnw` in place of `.\mvnw.cmd` and set `JAVA_HOME` to a JDK 21 installation before building the custom modules.
+In a consuming project, verify the dependency graph:
+
+```powershell
+.\mvnw.cmd dependency:tree |
+  Select-String "knife4j|springdoc"
+```
+
+The tree should contain the custom `com.ji.knife4j` artifacts and no official `com.github.xiaoymin` Knife4j starter or UI.
 
 ## Troubleshooting
 
@@ -301,3 +351,295 @@ If this debugger saves you from refreshing a terminal while watching an SSE or F
 ## License and attribution
 
 Licensed under the [Apache License 2.0](LICENSE). The derivative work retains upstream attribution; see [NOTICE](NOTICE) and `vendor/knife4j-4.4.0/LICENSE`.
+
+---
+
+<a id="chinese"></a>
+
+## 简体中文
+
+**面向 Knife4j、Swagger / OpenAPI 3、Spring Boot 和 Spring MVC 的 SSE、Flux、NDJSON 实时接口调试工作台。**
+
+本项目把 API 文档页面变成左右分栏的调试控制台。既可以调试普通 JSON 响应，也可以实时观察 `text/event-stream`、Project Reactor `Flux`、NDJSON、JSON Sequence 和文本流。流式内容会按事件增量显示，不需要等待连接结束。
+
+### 项目特点
+
+- 使用 `fetch + ReadableStream` 实时展示流式内容。
+- 支持 SSE、Flux、NDJSON、JSON Sequence 和通用文本流。
+- 可根据 OpenAPI 媒体类型、响应头、`x-knife4j-stream` 或手动开关识别流式接口。
+- 支持主动停止、首包超时、空闲超时、异常保留和有界缓存。
+- 支持网络分片、CRLF/LF、多行 `data:`、UTF-8 中文、注释和非法 JSON。
+- Vue 3 左右分栏工作台支持接口搜索、Markdown 示例、事件/内容/原始流/响应头视图、复制和导出。
+- 可打包为 Spring MVC 项目直接依赖的 Knife4j OpenAPI 3 Jakarta Starter。
+
+### 界面截图
+
+页面左侧配置请求，右侧实时展示流式响应。
+
+![Knife4j 流式接口调试工作台](assets/readme/streaming.png)
+
+![Knife4j 左右分栏 API 调试页面](assets/readme/workspace.png)
+
+### 环境要求
+
+| 组件 | 要求 |
+| --- | --- |
+| Knife4j 基线 | `4.4.0` |
+| 发行版本 | `4.4.0-stream.2` |
+| Java 源码构建 | JDK 21 |
+| Java 运行环境 | JDK 17+ |
+| Maven | 3.9.x，仓库自带 Wrapper |
+| Node.js | 推荐 22.12.0 |
+| npm | 10.x |
+| 后端 | Spring Boot 3.x、Spring MVC、Jakarta Servlet |
+| 前端 | Vue 3.5、Vite 6、TypeScript 5.7、Ant Design Vue 4 |
+
+### 从源码编译并安装
+
+当前 Starter 尚未发布到 Maven Central。可以通过两种方式使用：
+
+1. 从 [v4.4.0-stream.2 Release](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.2) 下载 JAR、POM 和 SHA-256 文件后手工安装。
+2. 从仓库源码编译 Vue UI 和 Maven 制品，推荐用于开发、修改和二次构建。
+
+#### 1. 克隆仓库
+
+```powershell
+git clone https://github.com/18156581728/knife4j-stream-debugger.git
+Set-Location .\knife4j-stream-debugger
+```
+
+#### 2. 配置构建环境
+
+确认当前终端实际使用的是 JDK 21：
+
+```powershell
+$env:JAVA_HOME = "C:\path\to\jdk-21"
+$env:Path = "C:\path\to\node-v22.12.0;$env:JAVA_HOME\bin;$env:Path"
+
+java -version
+node -v
+npm -v
+mvn -version
+```
+
+`java -version` 必须显示 21。Demo 应用可以使用 JDK 17+ 运行，但编译定制版 Knife4j 源码需要 JDK 21。
+
+#### 3. Windows 一键编译
+
+发布脚本会完成前端构建、定制 Maven 制品安装、Demo 编译、后端测试和独立消费方验证：
+
+```powershell
+$env:JAVA_HOME = "C:\path\to\jdk-21"
+$env:NODE_HOME = "C:\path\to\node-v22.12.0"
+powershell -ExecutionPolicy Bypass -File .\tools\build-release.ps1
+```
+
+如果 JDK 21 和 Node.js 已安装在脚本可自动发现的位置：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\build-release.ps1
+```
+
+构建产物、POM 和校验文件会生成到：
+
+```text
+release/4.4.0-stream.2/
+```
+
+脚本同时会把三个定制 Maven 制品安装到本地 Maven 仓库。
+
+#### 4. Windows 手动编译
+
+先编译 Vue 3 前端，并把 Vite 产物同步到 Knife4j UI 模块：
+
+```powershell
+Set-Location .\vendor\knife4j-4.4.0\knife4j-vue-next
+npm ci
+npm run typecheck
+npm run test
+npm run build:webjar
+```
+
+再安装定制版 Core、OpenAPI 3 UI 和 Jakarta Starter：
+
+```powershell
+Set-Location ..\knife4j
+..\..\..\mvnw.cmd clean install `
+  -pl knife4j-core,knife4j-openapi3-ui,knife4j-openapi3-jakarta-spring-boot-starter `
+  -am -DskipTests
+```
+
+必须从 `vendor\knife4j-4.4.0\knife4j` 目录执行 Maven。根目录 Wrapper 负责加载仓库级 `.mvn` 配置，而当前目录保持在 vendor 模块中，以满足路径敏感的 Maven 插件。
+
+执行完成后，以下坐标会出现在本地 Maven 仓库：
+
+```text
+com.ji.knife4j:knife4j-core:4.4.0-stream.2
+com.ji.knife4j:knife4j-openapi3-ui:4.4.0-stream.2
+com.ji.knife4j:knife4j-openapi3-jakarta-spring-boot-starter:4.4.0-stream.2
+```
+
+#### 5. Linux 或 macOS 手动编译
+
+```bash
+export JAVA_HOME=/path/to/jdk-21
+export PATH="/path/to/node-v22.12.0/bin:$JAVA_HOME/bin:$PATH"
+
+cd vendor/knife4j-4.4.0/knife4j-vue-next
+npm ci
+npm run typecheck
+npm run test
+npm run build:webjar
+
+cd ../knife4j
+chmod +x ../../../mvnw
+../../../mvnw clean install \
+  -pl knife4j-core,knife4j-openapi3-ui,knife4j-openapi3-jakarta-spring-boot-starter \
+  -am -DskipTests
+```
+
+#### 6. 编译并运行 Demo
+
+返回项目根目录：
+
+```powershell
+Set-Location ..\..\..
+.\mvnw.cmd clean test
+.\mvnw.cmd spring-boot:run
+```
+
+访问以下地址：
+
+- 调试页面：<http://localhost:8080/doc.html>
+- OpenAPI 文档：<http://localhost:8080/v3/api-docs>
+- SSE 示例：<http://localhost:8080/api/debug/stream/sse/basic>
+- Flux 示例：<http://localhost:8080/api/debug/stream/flux/sse>
+
+独立消费方工程位于 `samples/consumer-app`，默认端口为 `8081`。
+
+### 在其他 Spring Boot 项目中接入
+
+完成本地安装后，在业务项目中添加 Starter：
+
+```xml
+<dependency>
+    <groupId>com.ji.knife4j</groupId>
+    <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+    <version>4.4.0-stream.2</version>
+</dependency>
+```
+
+不需要再单独声明定制版 `knife4j-core` 或 `knife4j-openapi3-ui`，Starter 会传递引入同版本依赖。
+
+如果项目中还有其他依赖传递引入官方 Knife4j，需要排除：
+
+```xml
+<exclusions>
+    <exclusion>
+        <groupId>com.github.xiaoymin</groupId>
+        <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+    </exclusion>
+    <exclusion>
+        <groupId>com.github.xiaoymin</groupId>
+        <artifactId>knife4j-openapi3-ui</artifactId>
+    </exclusion>
+</exclusions>
+```
+
+最小配置：
+
+```yaml
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+server:
+  compression:
+    enabled: false
+```
+
+启动业务项目后访问 `http://localhost:8080/doc.html`。
+
+### SSE 和 Flux 接口示例
+
+SSE 接口应明确声明媒体类型：
+
+```java
+@GetMapping(value = "/demo/sse", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+public SseEmitter sse() {
+    SseEmitter emitter = new SseEmitter(0L);
+    // 异步发送事件，并在完成后调用 emitter.complete()。
+    return emitter;
+}
+```
+
+Spring MVC 中返回 `Flux` 时只需要增加 `reactor-core`，不需要把整个项目改成 WebFlux：
+
+```xml
+<dependency>
+    <groupId>io.projectreactor</groupId>
+    <artifactId>reactor-core</artifactId>
+</dependency>
+```
+
+建议在流式响应中关闭代理缓冲：
+
+```java
+response.setHeader("Cache-Control", "no-cache");
+response.setHeader("X-Accel-Buffering", "no");
+```
+
+媒体类型无法明确区分时，可以添加 OpenAPI 扩展：
+
+```java
+operation.addExtension("x-knife4j-stream", true);
+```
+
+### 安装检查
+
+在业务项目中执行：
+
+```powershell
+.\mvnw.cmd dependency:tree |
+  Select-String "knife4j|springdoc"
+```
+
+依赖树应满足：
+
+- Starter、Core、UI 都来自 `com.ji.knife4j`，版本为 `4.4.0-stream.2`。
+- UI 和 Core 作为 Starter 的传递依赖自动存在。
+- 不存在官方 `com.github.xiaoymin` Knife4j Starter/UI。
+- 只有一组兼容的 springdoc 和资源文件。
+
+检查本地 Maven 仓库：
+
+```powershell
+Get-ChildItem "$env:USERPROFILE\.m2\repository\com\ji\knife4j"
+```
+
+### 常见问题
+
+**编译使用了 Java 8。** 将 `JAVA_HOME` 指向 JDK 21，并在同一个终端重新执行 `java -version`。
+
+**Spotless 找不到 `spotless_knife4j_formatter.xml`。** 进入 `vendor/knife4j-4.4.0/knife4j` 后调用根目录 Wrapper；不要在项目根目录通过 `-f` 指向 vendor POM。
+
+**vendor 下的 Maven Wrapper 提示找不到 `.mvn`。** 使用上文的根目录 Wrapper 命令，根 `.mvn` 已包含在仓库中。
+
+**流式内容仍然一次性出现。** 检查网关缓冲、Gzip 和代理配置，并发送 `Cache-Control: no-cache`、`X-Accel-Buffering: no`。
+
+**页面仍是官方 Knife4j UI。** 执行 `mvn dependency:tree`，排除所有官方 `com.github.xiaoymin` Knife4j 依赖。
+
+**Flux 被当成普通响应。** 检查接口媒体类型，或添加 `x-knife4j-stream: true`。
+
+**前端编译失败。** 使用 Node 22.12.0，在 `vendor/knife4j-4.4.0/knife4j-vue-next` 中重新执行 `npm ci`。
+
+### 许可证与来源说明
+
+本项目使用 [Apache License 2.0](LICENSE)。这是一个独立的非官方增强分支，不代表 Knife4j 官方立场。上游项目为 [xiaoymin/knife4j](https://github.com/xiaoymin/knife4j)，来源和修改说明见 [NOTICE](NOTICE)。
+
+如果这个项目对 SSE 或 Flux 接口调试有帮助，欢迎添加 Star，让更多 Spring Boot 开发者发现它。
