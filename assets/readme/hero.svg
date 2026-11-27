@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620" role="img" aria-labelledby="title desc">
+  <title id="title">Knife4j Stream Debugger</title>
+  <desc id="desc">A dark teal hero image showing live SSE, Flux and NDJSON streams flowing into an API debugging console.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071b1c"/>
+      <stop offset="0.55" stop-color="#0b2f2e"/>
+      <stop offset="1" stop-color="#0d4841"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7de2cb" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#7de2cb" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#59d8bf" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#7de2cb"/>
+      <stop offset="1" stop-color="#f4b860"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#00100f" flood-opacity=".55"/>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#d7fff5" stroke-opacity=".045"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="620" fill="url(#bg)"/>
+  <rect width="1600" height="620" fill="url(#grid)"/>
+  <ellipse cx="1230" cy="310" rx="420" ry="300" fill="url(#glow)"/>
+  <circle cx="112" cy="96" r="2" fill="#7de2cb" opacity=".8"/>
+  <circle cx="1435" cy="98" r="2" fill="#f4b860" opacity=".8"/>
+  <circle cx="1392" cy="532" r="2" fill="#7de2cb" opacity=".65"/>
+
+  <g transform="translate(100 82)">
+    <rect width="60" height="60" rx="15" fill="#effff9"/>
+    <path d="M23 15v15l-9 8 9 8V61" fill="none" stroke="#194e43" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 15v15l9 8-9 8V61" fill="none" stroke="#194e43" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text x="100" y="201" fill="#ecfff9" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="58" font-weight="750" letter-spacing="-1.5">Knife4j Stream</text>
+  <text x="100" y="269" fill="#f4b860" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="58" font-weight="750" letter-spacing="-1.5">Debugger</text>
+  <text x="102" y="319" fill="#b9d8d0" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="23" font-weight="400">See every event while it happens.</text>
+  <text x="102" y="354" fill="#83aaa0" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="400">SSE · Project Reactor Flux · NDJSON · JSON Sequence · Text streams</text>
+
+  <g font-family="'Cascadia Code', 'Consolas', monospace" font-size="17" font-weight="650">
+    <rect x="101" y="397" width="112" height="42" rx="21" fill="#173f39" stroke="#39746a"/>
+    <text x="130" y="424" fill="#8ff0da">SSE</text>
+    <rect x="225" y="397" width="112" height="42" rx="21" fill="#173f39" stroke="#39746a"/>
+    <text x="250" y="424" fill="#8ff0da">FLUX</text>
+    <rect x="349" y="397" width="136" height="42" rx="21" fill="#173f39" stroke="#39746a"/>
+    <text x="371" y="424" fill="#8ff0da">NDJSON</text>
+    <rect x="497" y="397" width="142" height="42" rx="21" fill="#173f39" stroke="#39746a"/>
+    <text x="519" y="424" fill="#8ff0da">CANCEL</text>
+    <rect x="651" y="397" width="150" height="42" rx="21" fill="#173f39" stroke="#39746a"/>
+    <text x="673" y="424" fill="#8ff0da">TIMEOUT</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="902" y="92" width="590" height="434" rx="24" fill="#f5fbf9"/>
+    <rect x="902" y="92" width="590" height="58" rx="24" fill="#e9f4f0"/>
+    <rect x="902" y="126" width="590" height="24" fill="#e9f4f0"/>
+    <circle cx="934" cy="121" r="6" fill="#f2b35c"/>
+    <circle cx="956" cy="121" r="6" fill="#7acbb8"/>
+    <circle cx="978" cy="121" r="6" fill="#5b8e84"/>
+    <text x="1087" y="127" fill="#53756d" font-family="'Segoe UI', sans-serif" font-size="15">POST  /api/debug/stream/sse/post</text>
+
+    <rect x="927" y="176" width="250" height="324" rx="16" fill="#ffffff" stroke="#dbe9e4"/>
+    <rect x="1198" y="176" width="269" height="324" rx="16" fill="#ffffff" stroke="#dbe9e4"/>
+    <text x="950" y="207" fill="#76928b" font-family="'Cascadia Code', monospace" font-size="12" letter-spacing="1.4">REQUEST</text>
+    <text x="1221" y="207" fill="#76928b" font-family="'Cascadia Code', monospace" font-size="12" letter-spacing="1.4">RESPONSE</text>
+
+    <rect x="949" y="227" width="206" height="14" rx="7" fill="#c7d9d3"/>
+    <rect x="949" y="257" width="206" height="39" rx="8" fill="#f6f9f8" stroke="#dbe7e3"/>
+    <rect x="949" y="313" width="206" height="14" rx="7" fill="#c7d9d3"/>
+    <rect x="949" y="343" width="206" height="93" rx="8" fill="#182321"/>
+    <rect x="965" y="362" width="145" height="9" rx="4.5" fill="#7de2cb"/>
+    <rect x="965" y="383" width="102" height="9" rx="4.5" fill="#8d9f9a"/>
+    <rect x="965" y="404" width="125" height="9" rx="4.5" fill="#f4b860"/>
+    <rect x="949" y="461" width="206" height="32" rx="16" fill="#23594f"/>
+    <text x="998" y="482" fill="#f4fffb" font-family="'Segoe UI', sans-serif" font-size="13" font-weight="650">SEND REQUEST</text>
+
+    <circle cx="1223" cy="233" r="4" fill="#46b99e"/>
+    <text x="1235" y="238" fill="#39796c" font-family="'Segoe UI', sans-serif" font-size="12">COMPLETED · 200 OK</text>
+    <rect x="1221" y="257" width="224" height="52" rx="9" fill="#f7faf9" stroke="#dfeae6"/>
+    <text x="1234" y="277" fill="#2a4a43" font-family="'Cascadia Code', monospace" font-size="11">event: message</text>
+    <text x="1234" y="297" fill="#728c85" font-family="'Cascadia Code', monospace" font-size="11">data: event-1</text>
+    <rect x="1221" y="320" width="224" height="52" rx="9" fill="#f7faf9" stroke="#dfeae6"/>
+    <text x="1234" y="340" fill="#2a4a43" font-family="'Cascadia Code', monospace" font-size="11">event: message</text>
+    <text x="1234" y="360" fill="#728c85" font-family="'Cascadia Code', monospace" font-size="11">data: event-2</text>
+    <rect x="1221" y="383" width="224" height="52" rx="9" fill="#f7faf9" stroke="#dfeae6"/>
+    <text x="1234" y="403" fill="#2a4a43" font-family="'Cascadia Code', monospace" font-size="11">event: message</text>
+    <text x="1234" y="423" fill="#728c85" font-family="'Cascadia Code', monospace" font-size="11">data: event-3</text>
+    <rect x="1221" y="446" width="224" height="40" rx="9" fill="#eff7f4"/>
+    <text x="1234" y="470" fill="#4d746a" font-family="'Cascadia Code', monospace" font-size="11">5 events · 16.8 KB · 4.03s</text>
+  </g>
+
+  <path d="M762 390C800 390 814 242 850 242C878 242 880 176 902 176" fill="none" stroke="url(#line)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="805" cy="347" r="5" fill="#7de2cb"/>
+  <circle cx="844" cy="253" r="5" fill="#f4b860"/>
+  <circle cx="897" cy="177" r="5" fill="#f4b860"/>
+  <circle cx="851" cy="254" r="20" fill="#7de2cb" opacity=".12" filter="url(#soft)"/>
+</svg>
