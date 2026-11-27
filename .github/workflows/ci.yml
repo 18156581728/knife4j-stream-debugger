@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -37,9 +41,10 @@ jobs:
           npm run build:webjar
 
       - name: Install custom Maven artifacts
+        working-directory: vendor/knife4j-4.4.0/knife4j
         run: |
           chmod +x mvnw
-          ./mvnw -f vendor/knife4j-4.4.0/knife4j/pom.xml clean install \
+          ./mvnw clean install \
             -pl knife4j-core,knife4j-openapi3-ui,knife4j-openapi3-jakarta-spring-boot-starter \
             -am -DskipTests
 
