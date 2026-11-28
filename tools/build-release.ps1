@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Version = "4.4.0-stream.2",
+    [string]$Version = "4.4.0-stream.3",
     [string]$JavaHome = $env:JAVA_HOME,
     [string]$NodeHome = $env:NODE_HOME,
     [string]$MavenCommand = "",
@@ -156,10 +156,20 @@ $jar = Join-Path $JavaHome "bin\jar.exe"
 $env:JAVA_HOME = $JavaHome
 $env:Path = "$NodeHome;$JavaHome\bin;$env:Path"
 
-$distributionCommit = "unknown"
-if (Test-Path -LiteralPath (Join-Path $vendorRoot ".git")) {
-    $distributionCommit = (& git -C $vendorRoot rev-parse HEAD).Trim()
+function Resolve-DistributionCommit([string]$path) {
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+        return "unknown"
+    }
+    $commit = (& git -C $path rev-parse HEAD 2>$null)
+    if ($LASTEXITCODE -ne 0 -or -not $commit) {
+        return "unknown"
+    }
+    $dirty = (& git -C $path status --porcelain 2>$null)
+    $suffix = if ($dirty) { "-dirty" } else { "" }
+    return $commit.Trim() + $suffix
 }
+
+$distributionCommit = Resolve-DistributionCommit $repositoryRoot
 
 $javaVersion = Get-NativeText $java @("-version")
 if ($javaVersion -notmatch 'version "21') {
@@ -319,7 +329,7 @@ $buildInfo = @"
 - Java: $(($javaVersion -split "\r?\n")[0].Trim())
 - Node: $nodeVersion
 - npm: $npmVersion
-- Features: sse, flux, ndjson, json-seq, text-stream, x-knife4j-stream, vue3-workbench, markdown-examples, split-pane
+- Features: sse, flux, ndjson, json-seq, text-stream, x-knife4j-stream, vue3-workbench, markdown-examples, split-pane, font-scale, persisted-request-drafts, load-openapi-examples
 - Browser E2E: passed
 - Consumer smoke: passed
 "@

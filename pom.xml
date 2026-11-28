@@ -9,13 +9,13 @@
     </parent>
     <groupId>com.ji</groupId>
     <artifactId>knife4j-stream-demo</artifactId>
-    <version>4.4.0-stream.2</version>
+    <version>4.4.0-stream.3</version>
     <name>Knife4j Stream Debugger</name>
     <description>SSE, Flux and NDJSON debugging workspace for Knife4j and Spring Boot</description>
     <url>https://github.com/18156581728/knife4j-stream-debugger</url>
     <properties>
         <java.version>21</java.version>
-        <knife4j-stream.version>4.4.0-stream.2</knife4j-stream.version>
+        <knife4j-stream.version>4.4.0-stream.3</knife4j-stream.version>
     </properties>
     <dependencies>
         <dependency>

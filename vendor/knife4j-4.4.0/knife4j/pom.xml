@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.ji.knife4j</groupId>
     <artifactId>knife4j</artifactId>
-    <version>4.4.0-stream.2</version>
+    <version>4.4.0-stream.3</version>
     <modules>
         <module>knife4j-core</module>
         <module>knife4j-openapi3-ui</module>
@@ -105,17 +105,17 @@
             <dependency>
                 <groupId>com.ji.knife4j</groupId>
                 <artifactId>knife4j-core</artifactId>
-                <version>4.4.0-stream.2</version>
+                <version>4.4.0-stream.3</version>
             </dependency>
             <dependency>
                 <groupId>com.ji.knife4j</groupId>
                 <artifactId>knife4j-openapi2-ui</artifactId>
-                <version>4.4.0-stream.2</version>
+                <version>4.4.0-stream.3</version>
             </dependency>
             <dependency>
                 <groupId>com.ji.knife4j</groupId>
                 <artifactId>knife4j-openapi3-ui</artifactId>
-                <version>4.4.0-stream.2</version>
+                <version>4.4.0-stream.3</version>
             </dependency>
             <!-- https://mvnrepository.com/artifact/cn.hutool/hutool-all -->
             <dependency>

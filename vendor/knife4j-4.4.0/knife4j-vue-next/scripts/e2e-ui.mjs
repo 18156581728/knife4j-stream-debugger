@@ -32,7 +32,10 @@ const browser = await chromium.launch({
   executablePath,
   args: ["--disable-gpu"]
 });
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+const context = await browser.newContext({
+  viewport: { width: 1440, height: 1000 }
+});
+const page = await context.newPage();
 const errors = [];
 
 page.on("console", message => {
@@ -121,6 +124,101 @@ try {
   const customHeaderRow = page.locator(".custom-header-row").last();
   await customHeaderRow.locator(".custom-header-name").fill("X-Request-Source");
   await customHeaderRow.locator(".custom-header-value").fill("api-studio");
+  await page.locator(".font-scale-select").click();
+  await page
+    .locator(".ant-select-dropdown:visible .ant-select-item-option")
+    .filter({ hasText: "大" })
+    .click();
+  const fontScale = await page.evaluate(() =>
+    document.documentElement.style.getPropertyValue("--font-scale")
+  );
+  if (fontScale !== "1.2") {
+    throw new Error(`Unexpected font scale after switching: ${fontScale}`);
+  }
+
+  await page.waitForTimeout(350);
+  const localDraftKeys = await page.evaluate(() =>
+    Object.keys(localStorage).filter(key =>
+      key.startsWith("knife4j.debugWorkspace.v2:")
+    )
+  );
+  if (!localDraftKeys.length) {
+    throw new Error("Request configuration was not written to local storage");
+  }
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator(".workbench-grid").waitFor({ timeout: 20000 });
+  const restoredPathInput = page
+    .locator(".field-row")
+    .filter({ hasText: "id" })
+    .locator("input");
+  if ((await restoredPathInput.inputValue()) !== "session-123") {
+    throw new Error("Path parameter was not restored after page reload");
+  }
+  const restoredCustomHeader = page.locator(".custom-header-row").last();
+  if (
+    (await restoredCustomHeader.locator(".custom-header-name").inputValue()) !==
+      "X-Request-Source" ||
+    (await restoredCustomHeader.locator(".custom-header-value").inputValue()) !==
+      "api-studio"
+  ) {
+    throw new Error("Custom request header was not restored after page reload");
+  }
+  if (
+    (await page.evaluate(() =>
+      document.documentElement.style.getPropertyValue("--font-scale")
+    )) !== "1.2"
+  ) {
+    throw new Error("Font scale preference was not restored after page reload");
+  }
+
+  const reopenedPage = await context.newPage();
+  reopenedPage.on("pageerror", error => errors.push(error.message));
+  try {
+    await reopenedPage.goto(page.url(), {
+      waitUntil: "networkidle",
+      timeout: 45000
+    });
+    await reopenedPage.locator(".workbench-grid").waitFor({ timeout: 20000 });
+    const reopenedPathInput = reopenedPage
+      .locator(".field-row")
+      .filter({ hasText: "id" })
+      .locator("input");
+    const reopenedPathValue = await reopenedPathInput.inputValue();
+    if (reopenedPathValue !== "session-123") {
+      const storageDebug = await reopenedPage.evaluate(() =>
+        Object.fromEntries(
+          Object.keys(localStorage)
+            .filter(key => key.startsWith("knife4j.debugWorkspace.v2:"))
+            .map(key => [key, localStorage.getItem(key)])
+        )
+      );
+      throw new Error(
+        `Path parameter was not restored in a new page: value=${reopenedPathValue}, url=${reopenedPage.url()}, storage=${JSON.stringify(storageDebug)}`
+      );
+    }
+    const reopenedCustomHeader = reopenedPage
+      .locator(".custom-header-row")
+      .last();
+    if (
+      (await reopenedCustomHeader.locator(".custom-header-name").inputValue()) !==
+        "X-Request-Source" ||
+      (await reopenedCustomHeader
+        .locator(".custom-header-value")
+        .inputValue()) !== "api-studio"
+    ) {
+      throw new Error("Custom request header was not restored in a new page");
+    }
+    await reopenedPage.getByRole("button", { name: "加载示例" }).click();
+    await reopenedPage.waitForTimeout(100);
+    if ((await reopenedPathInput.inputValue()) === "session-123") {
+      throw new Error("Loading examples did not clear the saved path parameter");
+    }
+    if ((await reopenedPage.locator(".custom-header-row").count()) !== 0) {
+      throw new Error("Loading examples did not clear saved custom headers");
+    }
+  } finally {
+    await reopenedPage.close();
+  }
   if (process.env.E2E_HEADER_SCREENSHOT) {
     await mkdir(path.dirname(process.env.E2E_HEADER_SCREENSHOT), { recursive: true });
     await page.screenshot({ path: process.env.E2E_HEADER_SCREENSHOT, fullPage: false });
@@ -130,9 +228,23 @@ try {
   await page.locator(".ant-modal-close").click();
   await page.locator(".ant-modal-wrap").waitFor({ state: "hidden" });
 
-  await page
-    .getByText("校验 POST JSON、Authorization 与自定义 Header", { exact: true })
+  const sseGroupAfterReload = page
+    .locator(".tree-group")
+    .filter({ hasText: "SseEmitter 流式调试" });
+  const sseHeadingAfterReload = sseGroupAfterReload.locator(
+    ".tree-group-heading"
+  );
+  if ((await sseHeadingAfterReload.getAttribute("aria-expanded")) !== "true") {
+    await sseHeadingAfterReload.click();
+    await page.waitForTimeout(260);
+  }
+  await sseGroupAfterReload
+    .locator(".tree-operation")
+    .filter({ hasText: "校验 POST JSON、Authorization 与自定义 Header" })
     .click();
+  if ((await page.locator(".custom-header-row").count()) !== 0) {
+    throw new Error("Request configuration leaked between operations");
+  }
   await page
     .locator(".field-row")
     .filter({ hasText: "Authorization" })
@@ -199,6 +311,11 @@ try {
         jsonFormatting: true,
         cancellation: true,
         customHeaders: true,
+        parameterPersistence: true,
+        localStoragePersistence: true,
+        loadExamplesReset: true,
+        operationIsolation: true,
+        fontScalePersistence: true,
         completed: true
       },
       null,

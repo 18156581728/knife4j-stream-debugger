@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.ji.knife4j</groupId>
         <artifactId>knife4j</artifactId>
-        <version>4.4.0-stream.2</version>
+        <version>4.4.0-stream.3</version>
     </parent>
 
     <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import type { ThemeConfig } from "ant-design-vue/es/config-provider/context";
 import AppHeader from "./components/AppHeader.vue";
 import ApiWorkbench from "./components/ApiWorkbench.vue";
@@ -12,6 +12,15 @@ import { loadApiCatalog, type ApiCatalog } from "./api/load";
 import type { OperationRecord } from "./types/openapi";
 
 const HEADER_STORAGE_KEY = "knife4j.globalHeaders.v2";
+const FONT_SCALE_STORAGE_KEY = "knife4j.fontScale.v1";
+
+type FontScale = "standard" | "comfortable" | "large";
+
+const FONT_SCALE_FACTORS: Record<FontScale, number> = {
+  standard: 1,
+  comfortable: 1.1,
+  large: 1.2
+};
 
 const loading = ref(true);
 const loadError = ref("");
@@ -25,25 +34,57 @@ const headersOpen = ref(false);
 const overviewOpen = ref(false);
 const codePayload = ref({ curl: "", fetch: "" });
 const globalHeaders = ref<Record<string, string>>(readStoredHeaders());
+const fontScale = ref<FontScale>(readStoredFontScale());
+const fontScaleFactor = computed(() => FONT_SCALE_FACTORS[fontScale.value]);
 
-const theme: ThemeConfig = {
-  token: {
-    colorPrimary: "#386f62",
-    colorInfo: "#386f62",
-    colorSuccess: "#3f7b5f",
-    colorWarning: "#b7813a",
-    colorError: "#b4544c",
-    borderRadius: 9,
-    fontSize: 14,
-    colorText: "#24332e",
-    colorTextSecondary: "#68766f",
-    colorBorder: "#dfe3dc",
-    colorBgContainer: "#ffffff",
-    colorBgLayout: "#f3f5f1",
-    fontFamily:
-      '"Segoe UI", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif'
+const theme = computed<ThemeConfig>(() => {
+  const scale = fontScaleFactor.value;
+  return {
+    token: {
+      colorPrimary: "#386f62",
+      colorInfo: "#386f62",
+      colorSuccess: "#3f7b5f",
+      colorWarning: "#b7813a",
+      colorError: "#b4544c",
+      borderRadius: 9,
+      fontSize: 14 * scale,
+      fontSizeSM: 12 * scale,
+      fontSizeLG: 16 * scale,
+      colorText: "#24332e",
+      colorTextSecondary: "#68766f",
+      colorBorder: "#dfe3dc",
+      colorBgContainer: "#ffffff",
+      colorBgLayout: "#f3f5f1",
+      fontFamily:
+        '"Segoe UI", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif'
+    }
+  };
+});
+
+function readStoredFontScale(): FontScale {
+  try {
+    const value = localStorage.getItem(FONT_SCALE_STORAGE_KEY);
+    return value === "standard" || value === "large" ? value : "comfortable";
+  } catch {
+    return "comfortable";
   }
-};
+}
+
+watch(
+  fontScale,
+  value => {
+    document.documentElement.style.setProperty(
+      "--font-scale",
+      String(FONT_SCALE_FACTORS[value])
+    );
+    try {
+      localStorage.setItem(FONT_SCALE_STORAGE_KEY, value);
+    } catch {
+      // Font sizing still works when browser storage is unavailable.
+    }
+  },
+  { immediate: true }
+);
 
 const selectedGroup = computed(
   () => catalog.value?.groups.find(group => group.id === selectedGroupId.value) || null
@@ -147,8 +188,10 @@ onMounted(load);
         :version="catalog?.version || 'loading'"
         :group-value="selectedGroupId"
         :groups="groupOptions"
+        :font-scale="fontScale"
         :sidebar-open="sidebarOpen"
         @update:group-value="chooseGroup"
+        @update:font-scale="fontScale = $event"
         @toggle-sidebar="sidebarOpen = !sidebarOpen"
         @open-global-headers="headersOpen = true"
         @open-overview="overviewOpen = true"

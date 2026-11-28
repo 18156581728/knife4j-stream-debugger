@@ -11,11 +11,16 @@ defineProps<{
   version: string;
   groupValue: string;
   groups: Array<{ id: string; name: string }>;
+  fontScale: "standard" | "comfortable" | "large";
   sidebarOpen: boolean;
 }>();
 
 defineEmits<{
   (event: "update:groupValue", value: string): void;
+  (
+    event: "update:fontScale",
+    value: "standard" | "comfortable" | "large"
+  ): void;
   (event: "toggle-sidebar"): void;
   (event: "open-global-headers"): void;
   (event: "open-overview"): void;
@@ -53,6 +58,25 @@ defineEmits<{
         :options="groups.map(group => ({ label: group.name, value: group.id }))"
         @change="(value: string) => $emit('update:groupValue', value)"
       />
+      <a-tooltip title="界面字号">
+        <div class="font-scale-control">
+          <span class="font-scale-label">字号</span>
+          <a-select
+            class="font-scale-select"
+            size="small"
+            :value="fontScale"
+            :options="[
+              { label: '标准', value: 'standard' },
+              { label: '舒适', value: 'comfortable' },
+              { label: '大', value: 'large' }
+            ]"
+            @change="
+              (value: 'standard' | 'comfortable' | 'large') =>
+                $emit('update:fontScale', value)
+            "
+          />
+        </div>
+      </a-tooltip>
       <a-tooltip title="项目概览">
         <button class="header-text-button" type="button" @click="$emit('open-overview')">
           <ReadOutlined />

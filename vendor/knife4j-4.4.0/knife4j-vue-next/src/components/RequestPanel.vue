@@ -6,6 +6,7 @@ import {
   FormatPainterOutlined,
   KeyOutlined,
   PlusOutlined,
+  ReloadOutlined,
   SendOutlined,
   StopOutlined
 } from "@ant-design/icons-vue";
@@ -114,6 +115,11 @@ async function submit(): Promise<void> {
   }
   await workspace.send();
 }
+
+function resetRequest(): void {
+  workspace.resetRequest();
+  message.success("已清空保存的参数并加载接口示例");
+}
 </script>
 
 <template>
@@ -123,21 +129,29 @@ async function submit(): Promise<void> {
         <span class="eyebrow">REQUEST</span>
         <h3>请求配置</h3>
       </div>
-      <div class="inline-segment large" role="group" aria-label="请求面板视图">
-        <button
-          type="button"
-          :class="{ active: activeView === 'parameters' }"
-          @click="activeView = 'parameters'"
-        >
-          参数
-        </button>
-        <button
-          type="button"
-          :class="{ active: activeView === 'example' }"
-          @click="activeView = 'example'"
-        >
-          示例
-        </button>
+      <div class="request-heading-actions">
+        <a-tooltip title="清空当前接口保存的参数并加载 OpenAPI 示例">
+          <a-button size="small" type="text" @click="resetRequest">
+            <template #icon><ReloadOutlined /></template>
+            加载示例
+          </a-button>
+        </a-tooltip>
+        <div class="inline-segment large" role="group" aria-label="请求面板视图">
+          <button
+            type="button"
+            :class="{ active: activeView === 'parameters' }"
+            @click="activeView = 'parameters'"
+          >
+            参数
+          </button>
+          <button
+            type="button"
+            :class="{ active: activeView === 'example' }"
+            @click="activeView = 'example'"
+          >
+            示例
+          </button>
+        </div>
       </div>
     </div>
 

@@ -1,6 +1,6 @@
 # Knife4j Vue Next
 
-`4.4.0-stream.2` 的当前前端源码，使用 Vue 3、Vite、TypeScript、Ant Design Vue 和 MarkdownIt。
+`4.4.0-stream.3` 的当前前端源码，使用 Vue 3、Vite、TypeScript、Ant Design Vue 和 MarkdownIt。
 
 ## 页面结构
 

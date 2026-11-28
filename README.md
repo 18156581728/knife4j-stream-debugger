@@ -10,7 +10,7 @@
 [![Vue](https://img.shields.io/badge/Vue-3-42b883?style=flat-square)](#technology)
 [![License](https://img.shields.io/badge/license-Apache_2.0-blue?style=flat-square)](LICENSE)
 [![Build](https://github.com/18156581728/knife4j-stream-debugger/actions/workflows/ci.yml/badge.svg)](https://github.com/18156581728/knife4j-stream-debugger/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/18156581728/knife4j-stream-debugger?style=flat-square)](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.2)
+[![Release](https://img.shields.io/github/v/release/18156581728/knife4j-stream-debugger?style=flat-square)](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.3)
 
 **A real-time SSE, Flux and NDJSON API debugging workspace for Knife4j, Swagger / OpenAPI 3, Spring Boot and Spring MVC.**
 
@@ -33,6 +33,8 @@ This project keeps the familiar Knife4j + OpenAPI workflow and adds:
 - **Resilient parsing** for split network chunks, CRLF/LF, multiline `data:`, UTF-8 Chinese text, comments and malformed JSON.
 - **Bounded buffering** for high-frequency streams, with a visible truncation state.
 - **A Vue 3 split-pane workspace** with searchable API tree, Markdown examples, event/content/raw/headers views, copy and export.
+- **Readable, configurable typography** with standard, comfortable and large font scales.
+- **Per-operation request drafts** kept in local storage, with one-click loading of the latest OpenAPI examples.
 - **Drop-in packaging** as a Knife4j OpenAPI 3 Jakarta starter for Spring MVC applications.
 
 ## Screenshots
@@ -79,7 +81,7 @@ Set-Location .\knife4j-stream-debugger
 powershell -ExecutionPolicy Bypass -File .\tools\build-release.ps1
 ```
 
-The script builds the Vue 3 UI, installs the custom Core / UI / Starter artifacts into the local Maven repository, runs the demo and consumer tests, and creates release archives under `release/4.4.0-stream.2/`.
+The script builds the Vue 3 UI, installs the custom Core / UI / Starter artifacts into the local Maven repository, runs the demo and consumer tests, and creates release archives under `release/4.4.0-stream.3/`.
 
 The Windows script discovers JDK 21 and Node.js from common locations. Set `JAVA_HOME` and `NODE_HOME` if they are installed elsewhere:
 
@@ -112,13 +114,13 @@ The custom artifacts currently use this Maven coordinate:
 <dependency>
     <groupId>com.ji.knife4j</groupId>
     <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-    <version>4.4.0-stream.2</version>
+    <version>4.4.0-stream.3</version>
 </dependency>
 ```
 
 The starter is not yet published to Maven Central. Build this repository once with `tools/build-release.ps1` or `mvn install`, then add the dependency above. The starter transitively brings the matching custom Core, OpenAPI 3 UI and springdoc dependencies.
 
-The JAR, POM and SHA-256 files are also attached to the [v4.4.0-stream.2 GitHub release](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.2) for inspection or manual installation.
+The JAR, POM and SHA-256 files are also attached to the [v4.4.0-stream.3 GitHub release](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.3) for inspection or manual installation.
 
 Remove or exclude the official `com.github.xiaoymin` Knife4j starter and OpenAPI 3 UI when using this fork:
 
@@ -226,7 +228,7 @@ operation.addExtension("x-knife4j-stream", true);
 
 - Knife4j baseline: `4.4.0`
 - Upstream commit: `f87ff50d2a6caa9d7216be3b7cf41ef395d25248`
-- Distribution version: `4.4.0-stream.2`
+- Distribution version: `4.4.0-stream.3`
 - Spring Boot: `3.x`
 - Spring MVC: Jakarta Servlet namespace
 - Runtime JDK: `17+`
@@ -257,7 +259,7 @@ Internal requirements, design notes, handover documents, IDE state, build output
 
 ## Build and install from source
 
-The starter is not published to Maven Central. You can download the artifacts from the [GitHub release](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.2), or build everything from source.
+The starter is not published to Maven Central. You can download the artifacts from the [GitHub release](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.3), or build everything from source.
 
 ### Windows: manual build
 
@@ -288,9 +290,9 @@ Run the command from `vendor\knife4j-4.4.0\knife4j`. The root wrapper loads the 
 The following coordinates are now available from the local Maven repository:
 
 ```text
-com.ji.knife4j:knife4j-core:4.4.0-stream.2
-com.ji.knife4j:knife4j-openapi3-ui:4.4.0-stream.2
-com.ji.knife4j:knife4j-openapi3-jakarta-spring-boot-starter:4.4.0-stream.2
+com.ji.knife4j:knife4j-core:4.4.0-stream.3
+com.ji.knife4j:knife4j-openapi3-ui:4.4.0-stream.3
+com.ji.knife4j:knife4j-openapi3-jakarta-spring-boot-starter:4.4.0-stream.3
 ```
 
 ### Linux or macOS
@@ -370,6 +372,8 @@ Licensed under the [Apache License 2.0](LICENSE). The derivative work retains up
 - 支持主动停止、首包超时、空闲超时、异常保留和有界缓存。
 - 支持网络分片、CRLF/LF、多行 `data:`、UTF-8 中文、注释和非法 JSON。
 - Vue 3 左右分栏工作台支持接口搜索、Markdown 示例、事件/内容/原始流/响应头视图、复制和导出。
+- 支持标准、舒适、大三档全局字号，并持久保存字号偏好。
+- 请求参数按接口保存在浏览器本地，可一键清空并重新加载最新 OpenAPI 示例。
 - 可打包为 Spring MVC 项目直接依赖的 Knife4j OpenAPI 3 Jakarta Starter。
 
 ### 界面截图
@@ -385,7 +389,7 @@ Licensed under the [Apache License 2.0](LICENSE). The derivative work retains up
 | 组件 | 要求 |
 | --- | --- |
 | Knife4j 基线 | `4.4.0` |
-| 发行版本 | `4.4.0-stream.2` |
+| 发行版本 | `4.4.0-stream.3` |
 | Java 源码构建 | JDK 21 |
 | Java 运行环境 | JDK 17+ |
 | Maven | 3.9.x，仓库自带 Wrapper |
@@ -398,7 +402,7 @@ Licensed under the [Apache License 2.0](LICENSE). The derivative work retains up
 
 当前 Starter 尚未发布到 Maven Central。可以通过两种方式使用：
 
-1. 从 [v4.4.0-stream.2 Release](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.2) 下载 JAR、POM 和 SHA-256 文件后手工安装。
+1. 从 [v4.4.0-stream.3 Release](https://github.com/18156581728/knife4j-stream-debugger/releases/tag/v4.4.0-stream.3) 下载 JAR、POM 和 SHA-256 文件后手工安装。
 2. 从仓库源码编译 Vue UI 和 Maven 制品，推荐用于开发、修改和二次构建。
 
 #### 1. 克隆仓库
@@ -443,7 +447,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\build-release.ps1
 构建产物、POM 和校验文件会生成到：
 
 ```text
-release/4.4.0-stream.2/
+release/4.4.0-stream.3/
 ```
 
 脚本同时会把三个定制 Maven 制品安装到本地 Maven 仓库。
@@ -474,9 +478,9 @@ Set-Location ..\knife4j
 执行完成后，以下坐标会出现在本地 Maven 仓库：
 
 ```text
-com.ji.knife4j:knife4j-core:4.4.0-stream.2
-com.ji.knife4j:knife4j-openapi3-ui:4.4.0-stream.2
-com.ji.knife4j:knife4j-openapi3-jakarta-spring-boot-starter:4.4.0-stream.2
+com.ji.knife4j:knife4j-core:4.4.0-stream.3
+com.ji.knife4j:knife4j-openapi3-ui:4.4.0-stream.3
+com.ji.knife4j:knife4j-openapi3-jakarta-spring-boot-starter:4.4.0-stream.3
 ```
 
 #### 5. Linux 或 macOS 手动编译
@@ -525,7 +529,7 @@ Set-Location ..\..\..
 <dependency>
     <groupId>com.ji.knife4j</groupId>
     <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-    <version>4.4.0-stream.2</version>
+    <version>4.4.0-stream.3</version>
 </dependency>
 ```
 
@@ -611,7 +615,7 @@ operation.addExtension("x-knife4j-stream", true);
 
 依赖树应满足：
 
-- Starter、Core、UI 都来自 `com.ji.knife4j`，版本为 `4.4.0-stream.2`。
+- Starter、Core、UI 都来自 `com.ji.knife4j`，版本为 `4.4.0-stream.3`。
 - UI 和 Core 作为 Starter 的传递依赖自动存在。
 - 不存在官方 `com.github.xiaoymin` Knife4j Starter/UI。
 - 只有一组兼容的 springdoc 和资源文件。

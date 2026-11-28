@@ -1,10 +1,24 @@
-import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  reactive,
+  ref,
+  shallowRef,
+  watch
+} from "vue";
 import type {
   OpenApiDocument,
   OperationRecord
 } from "../types/openapi";
 import { parameterExample, schemaExample } from "../core/schema";
 import { buildCurl, buildDebugRequest, buildFetchSnippet } from "../core/request";
+import {
+  readDebugWorkspaceDraft,
+  removeDebugWorkspaceDraft,
+  writeDebugWorkspaceDraft,
+  type DebugWorkspaceDraft
+} from "../core/workspaceDraft";
 import {
   DebugTransport,
   type DebugError,
@@ -42,6 +56,11 @@ export function createDebugWorkspace(
   let transport: DebugTransport | null = null;
   let previousObjectUrl: string | undefined;
   let nextCustomHeaderId = 1;
+  let activeOperationId = "";
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  let suppressPersistence = false;
+
+  const SAVE_DEBOUNCE_MS = 200;
 
   function clearRecord(target: Record<string, string>): void {
     Object.keys(target).forEach(key => delete target[key]);
@@ -56,6 +75,38 @@ export function createDebugWorkspace(
     streamSnapshot.value = null;
     error.value = null;
     hasSent.value = false;
+  }
+
+  function restoreRecord(
+    target: Record<string, string>,
+    saved: Record<string, string>
+  ): void {
+    Object.entries(saved).forEach(([key, value]) => {
+      if (Object.prototype.hasOwnProperty.call(target, key)) {
+        target[key] = value;
+      }
+    });
+  }
+
+  function restoreDraft(draft: DebugWorkspaceDraft): void {
+    restoreRecord(pathValues, draft.path);
+    restoreRecord(queryValues, draft.query);
+    restoreRecord(headerValues, draft.header);
+    restoreRecord(cookieValues, draft.cookie);
+    customHeaders.value = draft.customHeaders.map(row => ({
+      id: nextCustomHeaderId++,
+      name: row.name,
+      value: row.value
+    }));
+    body.value = draft.body;
+    if (
+      draft.bodyMediaType &&
+      (operation()?.requestMediaTypes.includes(draft.bodyMediaType) ?? false)
+    ) {
+      bodyMediaType.value = draft.bodyMediaType;
+    }
+    streamMode.value = draft.streamMode;
+    idleTimeout.value = draft.idleTimeout;
   }
 
   function initialize(): void {
@@ -76,8 +127,10 @@ export function createDebugWorkspace(
     const current = operation();
     const currentDocument = document();
     if (!current || !currentDocument) {
+      activeOperationId = "";
       return;
     }
+    activeOperationId = current.id;
     current.parameters.forEach(parameter => {
       const example = parameterExample(parameter, currentDocument);
       const value =
@@ -102,10 +155,68 @@ export function createDebugWorkspace(
       const example = schemaExample(media.schema, currentDocument);
       body.value = example == null ? "" : JSON.stringify(example, null, 2);
     }
+    const draft = readDebugWorkspaceDraft(current.id);
+    if (draft) {
+      restoreDraft(draft);
+    }
   }
 
-  watch(operation, initialize, { immediate: true });
-  watch(document, initialize);
+  function buildDraft(): DebugWorkspaceDraft {
+    return {
+      version: 1,
+      path: { ...pathValues },
+      query: { ...queryValues },
+      header: { ...headerValues },
+      cookie: { ...cookieValues },
+      customHeaders: customHeaders.value.map(row => ({
+        name: row.name,
+        value: row.value
+      })),
+      body: body.value,
+      bodyMediaType: bodyMediaType.value,
+      streamMode: streamMode.value,
+      idleTimeout: idleTimeout.value
+    };
+  }
+
+  function saveNow(operationId = activeOperationId): void {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = undefined;
+    }
+    if (!operationId || suppressPersistence) {
+      return;
+    }
+    writeDebugWorkspaceDraft(operationId, buildDraft());
+  }
+
+  function scheduleSave(): void {
+    if (!activeOperationId || suppressPersistence) {
+      return;
+    }
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+    }
+    saveTimer = setTimeout(() => {
+      saveTimer = undefined;
+      saveNow();
+    }, SAVE_DEBOUNCE_MS);
+  }
+
+  watch(
+    operation,
+    (_current, previous) => {
+      if (previous?.id) {
+        saveNow(previous.id);
+      }
+      initialize();
+    },
+    { immediate: true }
+  );
+  watch(document, () => {
+    saveNow();
+    initialize();
+  });
 
   const request = computed(() => {
     const current = operation();
@@ -209,7 +320,42 @@ export function createDebugWorkspace(
     resetResult();
   }
 
+  function resetRequest(): void {
+    if (activeOperationId) {
+      removeDebugWorkspaceDraft(activeOperationId);
+    }
+    suppressPersistence = true;
+    initialize();
+    void nextTick(() => {
+      suppressPersistence = false;
+    });
+  }
+
+  watch(
+    [
+      pathValues,
+      queryValues,
+      headerValues,
+      cookieValues,
+      customHeaders,
+      body,
+      bodyMediaType,
+      streamMode,
+      idleTimeout
+    ],
+    scheduleSave,
+    { deep: true }
+  );
+
+  function flushBeforeUnload(): void {
+    saveNow();
+  }
+
+  window.addEventListener("beforeunload", flushBeforeUnload);
+
   onBeforeUnmount(() => {
+    window.removeEventListener("beforeunload", flushBeforeUnload);
+    saveNow();
     transport?.cancel();
     if (previousObjectUrl) {
       URL.revokeObjectURL(previousObjectUrl);
@@ -239,6 +385,7 @@ export function createDebugWorkspace(
     send,
     stop,
     clear,
+    resetRequest,
     resetResult
   };
 }
